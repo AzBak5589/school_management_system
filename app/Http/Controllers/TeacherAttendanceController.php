@@ -36,10 +36,14 @@ class TeacherAttendanceController extends Controller
         $existingRecords = TeacherAttendance::where('date', $date->format('Y-m-d'))->get();
         
         foreach ($existingRecords as $record) {
-            $attendanceData[$record->teacher_id] = [
-                'status' => $record->status,
-                'remarks' => $record->remarks
-            ];
+            // Find teacher by teacher_id to get employee_id
+            $teacher = $teachers->where('teacher_id', $record->teacher_id)->first();
+            if ($teacher) {
+                $attendanceData[$teacher->employee_id] = [
+                    'status' => $record->status,
+                    'remarks' => $record->remarks
+                ];
+            }
         }
         
         return view('attendance.teacher.index', compact('teachers', 'date', 'attendanceData'));
@@ -71,18 +75,14 @@ class TeacherAttendanceController extends Controller
         try {
             DB::beginTransaction();
             
-            // Delete existing attendance for this date
-            TeacherAttendance::where('date', $attendanceDate)->delete();
-            
-            // Insert new attendance records
-            foreach ($attendanceData as $teacherId => $data) {
-                TeacherAttendance::create([
-                    'teacher_id' => $teacherId,
-                    'date' => $attendanceDate,
-                    'status' => $data['status'],
-                    'remarks' => $data['remarks'] ?? null,
-                    'recorded_by' => Auth::id(),
-                ]);
+           foreach ($attendanceData as $employeeId => $data) {
+                $teacher = Teacher::where('employee_id', $employeeId)->first();
+                if ($teacher) {
+                    TeacherAttendance::updateOrCreate(
+                        ['teacher_id' => $teacher->teacher_id, 'date' => $attendanceDate],
+                        ['status' => $data['status'], 'remarks' => $data['remarks'] ?? null, 'recorded_by' => Auth::id()]
+                    );
+                }
             }
             
             DB::commit();

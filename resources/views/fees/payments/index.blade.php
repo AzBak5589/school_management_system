@@ -11,7 +11,7 @@
                 <div class="card-header">
                     <h3 class="card-title">Payment Records</h3>
                     <div class="card-tools">
-                        <a href="{{ route('fees.payments.reports') }}" class="btn btn-info btn-sm mr-2">
+                        <a href="{{ route('payments.reports') }}" class="btn btn-info btn-sm mr-2">
                             <i class="fas fa-chart-bar"></i> Payment Reports
                         </a>
                     </div>
@@ -79,9 +79,9 @@
                                     <tr>
                                         <td>{{ $payment->receipt_number }}</td>
                                         <td>{{ $payment->studentFee->student->first_name ?? '' }} {{ $payment->studentFee->student->last_name ?? '' }}</td>
-                                        <td>{{ $payment->studentFee->feeStructure->feeType->type_name ?? '' }}</td>
-                                        <td>{{ number_format($payment->amount_paid, 2) }}</td>
-                                        <td>{{ $payment->payment_date->format('d-m-Y') }}</td>
+                                        <td>{{ $payment->studentFee->feeStructure->feeType->name ?? '' }}</td>
+                                        <td>${{ number_format($payment->amount_paid, 2) }}</td>
+                                        <td>{{ $payment->payment_date->format('M d, Y') }}</td>
                                         <td>
                                             @if($payment->payment_method == 'cash')
                                                 <span class="badge badge-success">Cash</span>
@@ -94,15 +94,21 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <a href="{{ route('payments.show', $payment->payment_id) }}" class="btn btn-sm btn-info">
-                                                <i class="fas fa-eye"></i> View
-                                            </a>
-                                            <a href="{{ route('payments.receipt', $payment->payment_id) }}" class="btn btn-sm btn-success">
-                                                <i class="fas fa-receipt"></i> Receipt
-                                            </a>
-                                            <a href="{{ route('payments.delete', $payment->payment_id) }}" class="btn btn-sm btn-danger">
-                                                <i class="fas fa-trash"></i> Delete
-                                            </a>
+                                            <div class="btn-group">
+                                                <a href="{{ route('payments.show', $payment->payment_id) }}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                                <a href="{{ route('payments.receipt', $payment->payment_id) }}" class="btn btn-sm btn-success">
+                                                    <i class="fas fa-receipt"></i> Receipt
+                                                </a>
+                                                <form action="{{ route('payments.destroy', $payment->payment_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this payment record?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

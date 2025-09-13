@@ -11,119 +11,204 @@
                 <div class="card-header">
                     <h3 class="card-title">Payment Reports</h3>
                     <div class="card-tools">
-                        <a href="{{ route('payments.index') }}" class="btn btn-default btn-sm">
+                        <a href="{{ route('payments.index') }}" class="btn btn-secondary btn-sm">
                             <i class="fas fa-arrow-left"></i> Back to Payments
                         </a>
                     </div>
                 </div>
                 <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">{{ session('success') }}</div>
-                    @endif
-                    @if(session('error'))
-                        <div class="alert alert-danger">{{ session('error') }}</div>
-                    @endif
-                    @if(session('info'))
-                        <div class="alert alert-info">{{ session('info') }}</div>
-                    @endif
-                    
-                    <form action="{{ route('fees.payments.reports') }}" method="GET" class="mb-4">
+                    <!-- Filter Form -->
+                    <form action="{{ route('payments.reports') }}" method="GET" class="mb-4">
                         <div class="row">
                             <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Start Date</label>
-                                    <input type="date" name="start_date" class="form-control" value="{{ $startDate }}">
+                                <div class="mb-3">
+                                    <label for="start_date" class="form-label">Start Date</label>
+                                    <input type="date" name="start_date" id="start_date" class="form-control" value="{{ $startDate }}">
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>End Date</label>
-                                    <input type="date" name="end_date" class="form-control" value="{{ $endDate }}">
+                                <div class="mb-3">
+                                    <label for="end_date" class="form-label">End Date</label>
+                                    <input type="date" name="end_date" id="end_date" class="form-control" value="{{ $endDate }}">
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>&nbsp;</label>
-                                    <button type="submit" class="btn btn-primary form-control">
-                                        <i class="fas fa-sync"></i> Update Report
+                                    <button type="submit" class="btn btn-primary d-block w-100">
+                                        <i class="fas fa-search"></i> Generate Report
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </form>
 
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>${{ number_format($totalCollected, 2) }}</h4>
+                                            <p class="mb-0">Total Collected</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-dollar-sign fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ $paymentsByMethod->sum('total') > 0 ? $paymentsByMethod->count() : 0 }}</h4>
+                                            <p class="mb-0">Payment Methods Used</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-credit-card fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ $dailyTotals->count() }}</h4>
+                                            <p class="mb-0">Active Days</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-calendar fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>${{ $dailyTotals->count() > 0 ? number_format($totalCollected / $dailyTotals->count(), 2) : '0.00' }}</h4>
+                                            <p class="mb-0">Daily Average</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-chart-line fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
                     <div class="row">
+                        <!-- Payment Methods Chart -->
                         <div class="col-md-6">
                             <div class="card">
                                 <div class="card-header">
-                                    <h5 class="card-title">Summary</h5>
+                                    <h5 class="card-title">Payments by Method</h5>
                                 </div>
                                 <div class="card-body">
-                                    <h3 class="text-center">{{ number_format($totalCollected, 2) }}</h3>
-                                    <p class="text-center">Total Amount Collected</p>
-                                    
-                                    <div class="table-responsive mt-4">
-                                        <table class="table table-bordered">
+                                    <canvas id="paymentMethodChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daily Collections Chart -->
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Daily Collections</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="dailyCollectionChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Methods Breakdown -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Payment Methods Breakdown</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped">
                                             <thead>
                                                 <tr>
                                                     <th>Payment Method</th>
-                                                    <th class="text-right">Amount</th>
-                                                    <th>Percentage</th>
+                                                    <th class="text-end">Total Amount</th>
+                                                    <th class="text-end">Percentage</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach($paymentsByMethod as $payment)
+                                                @forelse($paymentsByMethod as $method)
                                                     <tr>
-                                                        <td>{{ ucfirst($payment->payment_method) }}</td>
-                                                        <td class="text-right">{{ number_format($payment->total, 2) }}</td>
                                                         <td>
-                                                            <div class="progress">
-                                                                <div class="progress-bar" role="progressbar" style="width: {{ ($payment->total / $totalCollected) * 100 }}%" aria-valuenow="{{ ($payment->total / $totalCollected) * 100 }}" aria-valuemin="0" aria-valuemax="100">
-                                                                    {{ number_format(($payment->total / $totalCollected) * 100, 1) }}%
-                                                                </div>
-                                                            </div>
+                                                            @switch($method->payment_method)
+                                                                @case('cash')
+                                                                    <span class="badge bg-success">Cash</span>
+                                                                    @break
+                                                                @case('check')
+                                                                    <span class="badge bg-warning">Check</span>
+                                                                    @break
+                                                                @case('bank_transfer')
+                                                                    <span class="badge bg-primary">Bank Transfer</span>
+                                                                    @break
+                                                                @case('online')
+                                                                    <span class="badge bg-info">Online</span>
+                                                                    @break
+                                                                @default
+                                                                    <span class="badge bg-secondary">{{ ucfirst($method->payment_method) }}</span>
+                                                            @endswitch
+                                                        </td>
+                                                        <td class="text-end">${{ number_format($method->total, 2) }}</td>
+                                                        <td class="text-end">
+                                                            {{ $totalCollected > 0 ? number_format(($method->total / $totalCollected) * 100, 1) : 0 }}%
                                                         </td>
                                                     </tr>
-                                                @endforeach
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="3" class="text-center">No payment data found for the selected period.</td>
+                                                    </tr>
+                                                @endforelse
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
-                        <div class="col-md-6">
+                    </div>
+
+                    <!-- Export Options -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
                             <div class="card">
                                 <div class="card-header">
-                                    <h5 class="card-title">Daily Collection</h5>
+                                    <h5 class="card-title">Export Options</h5>
                                 </div>
                                 <div class="card-body">
-                                    <canvas id="collectionChart" height="250"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card mt-4">
-                        <div class="card-header">
-                            <h5 class="card-title">Actions</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <a href="{{ route('payments.export-report', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-success btn-block">
-                                        <i class="fas fa-file-excel"></i> Export to Excel
-                                    </a>
-                                </div>
-                                <div class="col-md-4">
-                                    <a href="{{ route('payments.print-report', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-info btn-block" target="_blank">
-                                        <i class="fas fa-print"></i> Print Report
-                                    </a>
-                                </div>
-                                <div class="col-md-4">
-                                    <a href="{{ route('payments.pdf-report', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-danger btn-block">
-                                        <i class="fas fa-file-pdf"></i> Generate PDF
-                                    </a>
+                                    <div class="btn-group">
+                                        <a href="{{ route('payments.reports.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-success">
+                                            <i class="fas fa-file-excel"></i> Export to Excel
+                                        </a>
+                                        <a href="{{ route('payments.reports.pdf', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-danger">
+                                            <i class="fas fa-file-pdf"></i> Export to PDF
+                                        </a>
+                                        <a href="{{ route('payments.reports.print', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-info" target="_blank">
+                                            <i class="fas fa-print"></i> Print Report
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -137,50 +222,101 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var ctx = document.getElementById('collectionChart').getContext('2d');
-        
-        var dailyTotals = @json($dailyTotals);
-        var labels = dailyTotals.map(function(item) {
-            return item.date;
-        });
-        var data = dailyTotals.map(function(item) {
-            return item.total;
-        });
-        
-        var myChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Daily Collection Amount',
-                    data: data,
-                    backgroundColor: 'rgba(60, 141, 188, 0.2)',
-                    borderColor: 'rgba(60, 141, 188, 1)',
-                    borderWidth: 2,
-                    pointRadius: 3,
-                    pointBackgroundColor: 'rgba(60, 141, 188, 1)',
-                    pointBorderColor: '#fff',
-                    pointHoverRadius: 5,
-                    tension: 0.4
-                }]
+// Payment Methods Pie Chart
+const paymentMethodCtx = document.getElementById('paymentMethodChart').getContext('2d');
+const paymentMethodData = {
+    labels: [
+        @foreach($paymentsByMethod as $method)
+            '{{ ucfirst(str_replace("_", " ", $method->payment_method)) }}',
+        @endforeach
+    ],
+    datasets: [{
+        data: [
+            @foreach($paymentsByMethod as $method)
+                {{ $method->total }},
+            @endforeach
+        ],
+        backgroundColor: [
+            '#28a745', // Cash - Green
+            '#ffc107', // Check - Yellow
+            '#007bff', // Bank Transfer - Blue
+            '#17a2b8', // Online - Teal
+            '#6c757d'  // Other - Gray
+        ]
+    }]
+};
+
+new Chart(paymentMethodCtx, {
+    type: 'pie',
+    data: paymentMethodData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value.toFixed(2);
-                            }
-                        }
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.label + ': $' + context.parsed.toLocaleString();
                     }
                 }
             }
-        });
-    });
+        }
+    }
+});
+
+// Daily Collections Line Chart
+const dailyCollectionCtx = document.getElementById('dailyCollectionChart').getContext('2d');
+const dailyCollectionData = {
+    labels: [
+        @foreach($dailyTotals as $daily)
+            '{{ \Carbon\Carbon::parse($daily->date)->format("M d") }}',
+        @endforeach
+    ],
+    datasets: [{
+        label: 'Daily Collections',
+        data: [
+            @foreach($dailyTotals as $daily)
+                {{ $daily->total }},
+            @endforeach
+        ],
+        borderColor: '#007bff',
+        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+        tension: 0.4,
+        fill: true
+    }]
+};
+
+new Chart(dailyCollectionCtx, {
+    type: 'line',
+    data: dailyCollectionData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return 'Amount: $' + context.parsed.y.toLocaleString();
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
 </script>
 @endpush
 @endsection

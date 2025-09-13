@@ -10,15 +10,16 @@ use App\Models\Student;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Routing\Controllers\HasMiddleware;
+
+
 
 class AdminController extends Controller
 {
-    // public function __construct()
-    // {
-    //     $this->middleware('auth');
-    //     $this->middleware('role:admin');
-    // }
     
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Admin dashboard
     public function dashboard(Request $request)
     {
@@ -34,6 +35,8 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('totalAdmins', 'totalTeachers', 'totalStudents'));
     }
     
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // List users
     public function users(Request $request)
     {
@@ -49,13 +52,15 @@ class AdminController extends Controller
         
         return view('admin.users.index', compact('users', 'role'));
     }
-    
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Show create user form
     public function createUser()
     {
         return view('admin.users.create');
     }
-    
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Store new user
     public function storeUser(Request $request)
     {
@@ -145,6 +150,8 @@ class AdminController extends Controller
         }
     }
     
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Show edit user form
     public function editUser($id)
     {
@@ -152,6 +159,8 @@ class AdminController extends Controller
         return view('admin.users.edit', compact('user'));
     }
     
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Update user
     public function updateUser(Request $request, $id)
     {
@@ -225,6 +234,8 @@ class AdminController extends Controller
         }
     }
     
+    #[Middleware('auth')]
+    #[Middleware('role:admin')]
     // Delete user
     public function deleteUser($id)
     {

@@ -169,8 +169,8 @@
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0">
-                    <a href="#" class="btn btn-info btn-sm text-white">
-                        View Enrolled Students
+                    <a href="{{ route('admin.enrollments.index') }}" class="btn btn-info btn-sm text-white">
+                        Manage Enrollments
                     </a>
                 </div>
             </div>
@@ -207,6 +207,11 @@
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
+                            <a href="{{ route('admin.enrollments.create') }}" class="btn btn-secondary btn-block">
+                                <i class="fas fa-user-plus"></i> Enroll Student
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
                         <a href="{{ route('curriculum.create') }}" class="btn btn-success btn-block">
                             <i class="fas fa-book-medical"></i> Add Curriculum Item
                         </a>
@@ -224,4 +229,3 @@
     </div>
 </div>
 @endsection
-        

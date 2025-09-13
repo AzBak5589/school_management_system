@@ -47,7 +47,7 @@
                             </tr>
                             <tr>
                                 <th>Email</th>
-                                <td>{{ Auth::user()->email }}</td>
+                                <td>{{ auth()->user()->email }}</td>
                             </tr>
                             <tr>
                                 <th>Current Class</th>

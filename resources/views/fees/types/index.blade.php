@@ -38,7 +38,7 @@
                                 @forelse($feeTypes as $feeType)
                                     <tr>
                                         <td>{{ $feeType->fee_type_id }}</td>
-                                        <td>{{ $feeType->type_name }}</td>
+                                        <td>{{ $feeType->name }}</td>
                                         <td>{{ $feeType->description }}</td>
                                         <td>
                                             <a href="{{ route('fees.types.edit', $feeType->fee_type_id) }}" class="btn btn-sm btn-info">
@@ -69,4 +69,3 @@
     </div>
 </div>
 @endsection
-

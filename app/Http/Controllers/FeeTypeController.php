@@ -15,7 +15,7 @@ class FeeTypeController extends Controller
             abort(403, 'Unauthorized action.');
         }
         
-        $feeTypes = FeeType::orderBy('type_name')->paginate(10);
+        $feeTypes = FeeType::orderBy('name')->paginate(10);
         
         return view('fees.types.index', compact('feeTypes'));
     }
@@ -38,13 +38,15 @@ class FeeTypeController extends Controller
         }
         
         $request->validate([
-            'type_name' => 'required|string|max:100|unique:fee_types',
+            'name' => 'required|string|max:100|unique:fee_types',
             'description' => 'nullable|string',
+            'frequency' => 'required|in:monthly,term,annual,one_time',
         ]);
         
         FeeType::create([
-            'type_name' => $request->type_name,
+            'name' => $request->name,
             'description' => $request->description,
+            'frequency' => $request->frequency,
         ]);
         
         return redirect()->route('fees.types.index')
@@ -73,16 +75,18 @@ class FeeTypeController extends Controller
         $feeType = FeeType::findOrFail($id);
         
         $request->validate([
-            'type_name' => 'required|string|max:100|unique:fee_types,type_name,' . $id . ',fee_type_id',
+            'name' => 'required|string|max:100|unique:fee_types,name,' . $id . ',fee_type_id',
             'description' => 'nullable|string',
+            'frequency' => 'required|in:monthly,term,annual,one_time',
         ]);
         
         $feeType->update([
-            'type_name' => $request->type_name,
+            'name' => $request->name,
             'description' => $request->description,
+            'frequency' => $request->frequency,
         ]);
         
-        return redirect()->route('fee-types.index')
+        return redirect()->route('fees.types.index')
             ->with('success', 'Fee type updated successfully');
     }
     
@@ -97,13 +101,13 @@ class FeeTypeController extends Controller
         
         // Check if the fee type is being used in any fee structures
         if ($feeType->feeStructures()->count() > 0) {
-            return redirect()->route('fee-types.index')
+            return redirect()->route('fees.types.index')
                 ->with('error', 'Cannot delete fee type that is being used in fee structures');
         }
         
         $feeType->delete();
         
-        return redirect()->route('fee-types.index')
+        return redirect()->route('fees.types.index')
             ->with('success', 'Fee type deleted successfully');
     }
 }

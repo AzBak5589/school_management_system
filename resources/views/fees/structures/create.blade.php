@@ -64,7 +64,7 @@
                                 <option value="">Select Fee Type</option>
                                 @foreach($feeTypes as $type)
                                     <option value="{{ $type->fee_type_id }}" {{ old('fee_type_id') == $type->fee_type_id ? 'selected' : '' }}>
-                                        {{ $type->type_name }}
+                                        {{ $type->name }}
                                     </option>
                                 @endforeach
                             </select>

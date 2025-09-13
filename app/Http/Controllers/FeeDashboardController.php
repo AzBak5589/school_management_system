@@ -66,7 +66,7 @@ class FeeDashboardController extends Controller
         $monthlyCollection = Payment::whereHas('studentFee.feeStructure', function($query) use ($currentYear) {
                 $query->where('academic_year_id', $currentYear->academic_year_id);
             })
-            ->select(DB::raw('MONTH(payment_date) as month'), DB::raw('SUM(amount_paid) as total'))
+            ->select(DB::raw("strftime('%m', payment_date) as month"), DB::raw('SUM(amount_paid) as total'))
             ->groupBy('month')
             ->orderBy('month')
             ->get();
@@ -85,12 +85,12 @@ class FeeDashboardController extends Controller
             })
             ->join('fee_structure', 'student_fees.fee_structure_id', '=', 'fee_structure.fee_structure_id')
             ->join('fee_types', 'fee_structure.fee_type_id', '=', 'fee_types.fee_type_id')
-            ->select('fee_types.type_name', DB::raw('SUM(student_fees.amount) as total'))
-            ->groupBy('fee_types.type_name')
+            ->select('fee_types.name', DB::raw('SUM(student_fees.amount) as total'))
+            ->groupBy('fee_types.name')
             ->orderBy('total', 'desc')
             ->get();
         
-        $feeTypeLabels = $feeDistribution->pluck('type_name')->toArray();
+        $feeTypeLabels = $feeDistribution->pluck('name')->toArray();
         $feeTypeData = $feeDistribution->pluck('total')->toArray();
         
         // Get payment methods distribution

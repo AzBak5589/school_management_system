@@ -73,7 +73,7 @@ class StudentAttendanceController extends Controller
         
         // Get existing attendance records for the selected date and class
         $attendanceRecords = StudentAttendance::where('class_id', $classId)
-            ->where('date', $date->format('Y-m-d'))
+            ->whereDate('date', $date->format('Y-m-d'))
             ->get()
             ->keyBy('student_id');
         
@@ -131,7 +131,7 @@ class StudentAttendanceController extends Controller
             // Try to find existing attendance record
             $attendance = StudentAttendance::where('student_id', $studentId)
                 ->where('class_id', $classId)
-                ->where('date', $date->format('Y-m-d'))
+                ->whereDate('date', $date->format('Y-m-d'))
                 ->first();
             
             if ($attendance) {

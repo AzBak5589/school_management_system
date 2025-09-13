@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
@@ -182,13 +183,13 @@ class PaymentController extends Controller
         // Get summary statistics
         $totalCollected = Payment::whereBetween('payment_date', [$startDate, $endDate])->sum('amount_paid');
         $paymentsByMethod = Payment::whereBetween('payment_date', [$startDate, $endDate])
-                                  ->select('payment_method', \DB::raw('SUM(amount_paid) as total'))
+                                  ->select('payment_method', DB::raw('SUM(amount_paid) as total'))
                                   ->groupBy('payment_method')
                                   ->get();
         
         // Get daily collection totals for chart
         $dailyTotals = Payment::whereBetween('payment_date', [$startDate, $endDate])
-                             ->select(\DB::raw('DATE(payment_date) as date'), \DB::raw('SUM(amount_paid) as total'))
+                             ->select(DB::raw('DATE(payment_date) as date'), DB::raw('SUM(amount_paid) as total'))
                              ->groupBy('date')
                              ->orderBy('date')
                              ->get();
@@ -196,65 +197,137 @@ class PaymentController extends Controller
         return view('fees.payments.reports', compact('startDate', 'endDate', 'totalCollected', 
                                                     'paymentsByMethod', 'dailyTotals'));
     }
+    
     public function exportReport(Request $request)
-{
-    // Validate and prepare filter parameters
-    $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
-    $endDate = $request->input('end_date', now()->format('Y-m-d'));
-    $paymentMethod = $request->input('payment_method');
+    {
+        // Validate and prepare filter parameters
+        $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->input('end_date', now()->format('Y-m-d'));
+        $paymentMethod = $request->input('payment_method');
 
-    // Query payments based on filters
-    $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
-        ->whereBetween('payment_date', [$startDate, $endDate]);
+        // Query payments based on filters
+        $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
+            ->whereBetween('payment_date', [$startDate, $endDate]);
 
-    if ($paymentMethod) {
-        $query->where('payment_method', $paymentMethod);
+        if ($paymentMethod) {
+            $query->where('payment_method', $paymentMethod);
+        }
+
+        $payments = $query->get();
+
+        // Generate Excel export
+        return Excel::download(new PaymentExport($payments), 'payments_report_' . now()->format('YmdHis') . '.xlsx');
     }
 
-    $payments = $query->get();
+    public function printReport(Request $request)
+    {
+        // Similar query as exportReport
+        $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->input('end_date', now()->format('Y-m-d'));
+        $paymentMethod = $request->input('payment_method');
 
-    // Generate Excel export
-    return Excel::download(new PaymentExport($payments), 'payments_report_' . now()->format('YmdHis') . '.xlsx');
-}
+        $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
+            ->whereBetween('payment_date', [$startDate, $endDate]);
 
-public function printReport(Request $request)
-{
-    // Similar query as exportReport
-    $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
-    $endDate = $request->input('end_date', now()->format('Y-m-d'));
-    $paymentMethod = $request->input('payment_method');
+        if ($paymentMethod) {
+            $query->where('payment_method', $paymentMethod);
+        }
 
-    $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
-        ->whereBetween('payment_date', [$startDate, $endDate]);
+        $payments = $query->get();
 
-    if ($paymentMethod) {
-        $query->where('payment_method', $paymentMethod);
+        // Generate printable view
+        return view('fees.payments.print_report', compact('payments', 'startDate', 'endDate', 'paymentMethod'));
     }
 
-    $payments = $query->get();
+    public function pdfReport(Request $request)
+    {
+        // Similar query as exportReport
+        $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->input('end_date', now()->format('Y-m-d'));
+        $paymentMethod = $request->input('payment_method');
 
-    // Generate printable view
-    return view('fees.payments.print_report', compact('payments', 'startDate', 'endDate', 'paymentMethod'));
-}
+        $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
+            ->whereBetween('payment_date', [$startDate, $endDate]);
 
-public function pdfReport(Request $request)
-{
-    // Similar query as exportReport
-    $startDate = $request->input('start_date', now()->startOfMonth()->format('Y-m-d'));
-    $endDate = $request->input('end_date', now()->format('Y-m-d'));
-    $paymentMethod = $request->input('payment_method');
+        if ($paymentMethod) {
+            $query->where('payment_method', $paymentMethod);
+        }
 
-    $query = Payment::with(['studentFee.student', 'studentFee.feeStructure.feeType'])
-        ->whereBetween('payment_date', [$startDate, $endDate]);
+        $payments = $query->get();
 
-    if ($paymentMethod) {
-        $query->where('payment_method', $paymentMethod);
+        // Generate PDF
+        $pdf = PDF::loadView('fees.payments.pdf_report', compact('payments', 'startDate', 'endDate', 'paymentMethod'));
+        return $pdf->download('payments_report_' . now()->format('YmdHis') . '.pdf');
     }
 
-    $payments = $query->get();
-
-    // Generate PDF
-    $pdf = PDF::loadView('fees.payments.pdf_report', compact('payments', 'startDate', 'endDate', 'paymentMethod'));
-    return $pdf->download('payments_report_' . now()->format('YmdHis') . '.pdf');
-}
+    public function create(Request $request)
+    {
+        // Only admin can record payments
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $feeId = $request->input('fee_id');
+        $studentFee = null;
+        
+        if ($feeId) {
+            $studentFee = StudentFee::with(['student', 'feeType'])->findOrFail($feeId);
+        }
+        
+        return view('fees.payments.create', compact('studentFee'));
+    }
+    
+    public function store(Request $request)
+    {
+        // Only admin can record payments
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $request->validate([
+            'fee_id' => 'required|exists:student_fees,fee_id',
+            'amount_paid' => 'required|numeric|min:0.01',
+            'payment_date' => 'required|date',
+            'payment_method' => 'required|in:cash,bank_transfer,check,online',
+            'transaction_id' => 'nullable|string|max:255',
+            'remarks' => 'nullable|string|max:500',
+        ]);
+        
+        $studentFee = StudentFee::findOrFail($request->fee_id);
+        
+        // Check if payment amount doesn't exceed remaining balance
+        $remainingBalance = $studentFee->amount - $studentFee->payments()->sum('amount_paid');
+        if ($request->amount_paid > $remainingBalance) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Payment amount cannot exceed remaining balance of ₹' . number_format($remainingBalance, 2));
+        }
+        
+        // Generate unique receipt number
+        $receiptNumber = 'RCP' . date('Ymd') . str_pad(Payment::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+        
+        // Create payment record
+        $payment = Payment::create([
+            'fee_id' => $request->fee_id,
+            'amount_paid' => $request->amount_paid,
+            'payment_date' => $request->payment_date,
+            'payment_method' => $request->payment_method,
+            'transaction_id' => $request->transaction_id,
+            'received_by' => Auth::id(),
+            'receipt_number' => $receiptNumber,
+            'remarks' => $request->remarks,
+        ]);
+        
+        // Update student fee status
+        $totalPaid = $studentFee->payments()->sum('amount_paid');
+        
+        if ($totalPaid >= $studentFee->amount) {
+            $studentFee->update(['status' => 'paid']);
+        } elseif ($totalPaid > 0) {
+            $studentFee->update(['status' => 'partially_paid']);
+        }
+        
+        return redirect()->route('fees.students.show', $studentFee->student_id)
+            ->with('success', 'Payment recorded successfully. Receipt Number: ' . $receiptNumber);
+    }
 }

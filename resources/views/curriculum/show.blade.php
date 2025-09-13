@@ -1,3 +1,7 @@
+@php
+use Illuminate\Support\Facades\Auth;
+@endphp
+
 @extends('layouts.app')
 
 @section('content')
@@ -72,7 +76,13 @@
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><strong>Created On:</strong></span>
-                            <span>{{ is_string($curriculumItem->created_at) ? $curriculumItem->created_at : $curriculumItem->created_at->format('M d, Y') }}</span>
+                            <span>{{ 
+                                $curriculumItem->created_at 
+                                    ? (is_string($curriculumItem->created_at) 
+                                        ? $curriculumItem->created_at 
+                                        : ($curriculumItem->created_at ? $curriculumItem->created_at->format('M d, Y') : 'N/A')) 
+                                    : 'N/A' 
+                            }}</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><strong>Last Updated:</strong></span>

@@ -33,7 +33,7 @@
                                         <option value="">All Teachers</option>
                                         @foreach($teachers as $teacher)
                                             <option value="{{ $teacher->teacher_id }}" {{ request('teacher_id') == $teacher->teacher_id ? 'selected' : '' }}>
-                                                {{ $teacher->user->name }}
+                                                {{ $teacher->full_name }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -79,7 +79,7 @@
                             <div class="col-md-12">
                                 <div class="card">
                                     <div class="card-header">
-                                        <h5 class="card-title">Attendance Summary for {{ $selectedTeacher->user->name }}</h5>
+                                        <h5 class="card-title">Attendance Summary for {{ $selectedTeacher->full_name }}</h5>
                                     </div>
                                     <div class="card-body">
                                         <div class="row">
@@ -179,8 +179,8 @@
                                         @forelse($attendanceRecords as $record)
                                             <tr>
                                                 <td>{{ $record->date->format('d-m-Y') }}</td>
-                                                <td>{{ $record->teacher->user->name }}</td>
-                                                <td>{{ $record->teacher->department }}</td>
+                                                <td>{{ $record->teacher->full_name }}</td>
+                                                <td>{{ $record->teacher->qualification }}</td>
                                                 <td>
                                                     @if($record->status == 'present')
                                                         <span class="badge badge-success">Present</span>

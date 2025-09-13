@@ -78,7 +78,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <a href="{{ route('student-fees.show', $fee->fee_id) }}" class="btn btn-sm btn-info">
+                                            <a href="{{ route('fees.students.show', $fee->fee_id) }}" class="btn btn-sm btn-info">
                                                 <i class="fas fa-eye"></i> Details
                                             </a>
                                             @if($fee->payments->count() > 0)

@@ -11,8 +11,9 @@ class FeeType extends Model
     protected $primaryKey = 'fee_type_id';
     
     protected $fillable = [
-        'type_name',
+        'name',
         'description',
+        'frequency',
     ];
     
     public function feeStructures()

@@ -31,9 +31,23 @@
                         @csrf
                         @method('PUT')
                         <div class="form-group">
-                            <label for="type_name">Fee Type Name<span class="text-danger">*</span></label>
-                            <input type="text" name="type_name" id="type_name" class="form-control @error('type_name') is-invalid @enderror" value="{{ old('type_name', $feeType->type_name) }}" required>
-                            @error('type_name')
+                            <label for="name">Fee Type Name<span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $feeType->name) }}" required>
+                            @error('name')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="frequency">Frequency<span class="text-danger">*</span></label>
+                            <select name="frequency" id="frequency" class="form-control @error('frequency') is-invalid @enderror" required>
+                                <option value="">Select Frequency</option>
+                                <option value="monthly" {{ old('frequency', $feeType->frequency) == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                <option value="term" {{ old('frequency', $feeType->frequency) == 'term' ? 'selected' : '' }}>Term</option>
+                                <option value="annual" {{ old('frequency', $feeType->frequency) == 'annual' ? 'selected' : '' }}>Annual</option>
+                                <option value="one_time" {{ old('frequency', $feeType->frequency) == 'one_time' ? 'selected' : '' }}>One Time</option>
+                            </select>
+                            @error('frequency')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>

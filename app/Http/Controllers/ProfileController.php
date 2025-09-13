@@ -10,16 +10,6 @@ use Illuminate\Validation\Rule;
 class ProfileController extends Controller
 {
     /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
-    /**
      * Show the user's profile.
      *
      * @return \Illuminate\View\View

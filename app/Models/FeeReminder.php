@@ -59,6 +59,6 @@ class FeeReminder extends Model
      */
     public function sentBy()
     {
-        return $this->belongsTo(User::class, 'sent_by');
+        return $this->belongsTo(User::class, 'sent_by', 'user_id');
     }
 }

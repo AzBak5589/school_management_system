@@ -61,4 +61,14 @@ class Student extends Model
     {
         return $this->hasMany(StudentFee::class, 'student_id');
     }
+    
+    public function payments()
+    {
+        return $this->hasManyThrough(Payment::class, StudentFee::class, 'student_id', 'fee_id', 'student_id', 'fee_id');
+    }
+    
+    public function grades()
+    {
+        return $this->hasMany(Grade::class, 'student_id');
+    }
 }

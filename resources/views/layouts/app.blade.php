@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Auth;
                 <ul class="navbar-nav ms-auto">
                     @guest
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}">Login</a>
+                            <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a>
                         </li>
                     @else
                         <li class="nav-item dropdown">
@@ -40,12 +40,10 @@ use Illuminate\Support\Facades\Auth;
                                 {{ Auth::user()->username }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ route('profile.show') }}">My Profile</a></li>
-                                <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Edit Profile</a></li>
-                                <li><a class="dropdown-item" href="{{ route('profile.password') }}">Change Password</a></li>
+                                <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profile</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <form action="{{ route('logout') }}" method="POST">
+                                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit" class="dropdown-item">Logout</button>
                                     </form>
@@ -126,7 +124,7 @@ use Illuminate\Support\Facades\Auth;
                                 <a href="{{ route('fees.structures.index') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('fees/structures*') ? 'active' : '' }}">Fee Structures</a>
                                 <a href="{{ route('fees.students.index') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('fees/students') ? 'active' : '' }}">Student Fees</a>
                                 <a href="{{ route('payments.index') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('payments') ? 'active' : '' }}">Payment Records</a>
-                                <a href="{{ route('fees.payments.reports') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('fees/reports') ? 'active' : '' }}">Fee Reports</a>
+                                <a href="{{ route('payments.reports') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('payments/reports') ? 'active' : '' }}">Payment Reports</a>
                                 <a href="{{ route('fees.reminders.index') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('fees/reminders*') ? 'active' : '' }}">Fee Reminders</a>
                                 <a href="{{ route('fees.bulk.index') }}" class="list-group-item list-group-item-action ps-4 {{ request()->is('fees/bulk*') ? 'active' : '' }}">Bulk Operations</a>
                             </div>

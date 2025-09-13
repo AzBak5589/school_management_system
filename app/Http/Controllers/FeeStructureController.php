@@ -120,7 +120,7 @@ class FeeStructureController extends Controller
             'amount' => $request->amount,
         ]);
         
-        return redirect()->route('fee-structures.index', ['academic_year' => $request->academic_year_id])
+        return redirect()->route('fees.structures.index', ['academic_year' => $request->academic_year_id])
             ->with('success', 'Fee structure created successfully');
     }
     
@@ -133,10 +133,18 @@ class FeeStructureController extends Controller
         
         $feeStructure = FeeStructure::with(['academicYear', 'class', 'feeType'])->findOrFail($id);
         
-        // Get all fee types
-        $feeTypes = FeeType::orderBy('type_name')->get();
+        // Get all academic years
+        $academicYears = AcademicYear::orderBy('year_name', 'desc')->get();
         
-        return view('fees.structures.edit', compact('feeStructure', 'feeTypes'));
+        // Get classes for the current academic year of the fee structure
+        $classes = Classes::where('academic_year_id', $feeStructure->academic_year_id)
+                         ->orderBy('class_name')
+                         ->get();
+        
+        // Get all fee types
+        $feeTypes = FeeType::orderBy('name')->get();
+        
+        return view('fees.structures.edit', compact('feeStructure', 'academicYears', 'classes', 'feeTypes'));
     }
     
     public function update(Request $request, $id)
@@ -170,7 +178,7 @@ class FeeStructureController extends Controller
             'amount' => $request->amount,
         ]);
         
-        return redirect()->route('fee-structures.index', ['academic_year' => $feeStructure->academic_year_id])
+        return redirect()->route('fees.structures.index', ['academic_year' => $feeStructure->academic_year_id])
             ->with('success', 'Fee structure updated successfully');
     }
     
@@ -185,13 +193,13 @@ class FeeStructureController extends Controller
         
         // Check if the fee structure is being used in any student fees
         if ($feeStructure->studentFees()->count() > 0) {
-            return redirect()->route('fee-structures.index', ['academic_year' => $feeStructure->academic_year_id])
+            return redirect()->route('fees.structures.index', ['academic_year' => $feeStructure->academic_year_id])
                 ->with('error', 'Cannot delete fee structure that is being used for student fees');
         }
         
         $feeStructure->delete();
         
-        return redirect()->route('fee-structures.index', ['academic_year' => $feeStructure->academic_year_id])
+        return redirect()->route('fees.structures.index', ['academic_year' => $feeStructure->academic_year_id])
             ->with('success', 'Fee structure deleted successfully');
     }
     

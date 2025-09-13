@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Classes;
 use App\Models\Subject;
 use App\Models\ExamSchedule;
+use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;

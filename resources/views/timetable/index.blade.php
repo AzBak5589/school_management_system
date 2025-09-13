@@ -1,3 +1,7 @@
+@php
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+@endphp
 @extends('layouts.app')
 
 @section('content')
@@ -5,7 +9,7 @@
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0 text-gray-800">Timetable: {{ $class->class_name }} - {{ $class->section }}</h1>
         <div>
-            @if(Auth::user()->role === 'admin')
+            @if(auth()->user()->role === 'admin')
                 <a href="{{ route('timetable.create', $class->class_id) }}" class="btn btn-primary">
                     <i class="fas fa-plus"></i> Add Class Period
                 </a>

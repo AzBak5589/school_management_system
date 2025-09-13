@@ -13,6 +13,41 @@ use Carbon\Carbon;
 
 class StudentFeeController extends Controller
 {
+    /**
+     * Show student fee details for admin
+     */
+    public function show($id)
+    {
+        // Only admin can access student fees
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $student = Student::with(['user', 'currentClass', 'fees.feeStructure.feeType', 'payments'])
+                          ->findOrFail($id);
+        
+        // Get current academic year
+        $currentYear = AcademicYear::where('is_current', true)->first();
+        
+        if (!$currentYear) {
+            return redirect()->route('academic-years.index')
+                           ->with('error', 'No current academic year set. Please set current academic year first.');
+        }
+        
+        // Get student fees for current academic year
+        $fees = StudentFee::with(['feeStructure.feeType', 'student.user'])
+                         ->where('student_id', $id)
+                         ->where('academic_year_id', $currentYear->academic_year_id)
+                         ->get();
+        
+        // Calculate totals
+        $totalFees = $fees->sum('amount');
+        $totalPaid = $student->payments->where('academic_year_id', $currentYear->academic_year_id)->sum('amount');
+        $balance = $totalFees - $totalPaid;
+        
+        return view('fees.students.show', compact('student', 'fees', 'totalFees', 'totalPaid', 'balance', 'currentYear'));
+    }
+
     public function index(Request $request)
     {
         // Only admin can access all student fees
@@ -63,21 +98,6 @@ class StudentFeeController extends Controller
                             ->groupBy('student_id');
         
         return view('fees.students.index', compact('class', 'students', 'studentFees', 'status'));
-    }
-    
-    public function show($id)
-    {
-        $studentFee = StudentFee::with(['student', 'feeStructure.feeType', 'payments'])
-                               ->findOrFail($id);
-        
-        // If it's a student, only allow viewing their own fees
-        if (Auth::user()->role === 'student') {
-            if (Auth::user()->student->student_id !== $studentFee->student_id) {
-                abort(403, 'Unauthorized action.');
-            }
-        }
-        
-        return view('fees.students.show', compact('studentFee'));
     }
     
     public function edit($id)
@@ -236,5 +256,94 @@ class StudentFeeController extends Controller
         $totalBalance = $totalFees - $totalPaid;
         
         return view('fees.students.student_fees', compact('student', 'studentFees', 'totalFees', 'totalPaid', 'totalBalance'));
+    }
+    
+    public function statement($id)
+    {
+        // Only admin can view student fee statements
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $student = Student::with(['user', 'currentClass'])->findOrFail($id);
+        
+        // Get current academic year
+        $currentYear = AcademicYear::where('is_current', true)->first();
+        
+        if (!$currentYear) {
+            return redirect()->route('academic-years.index')
+                           ->with('error', 'No current academic year set. Please set current academic year first.');
+        }
+        
+        // Get student fees for current academic year
+        $fees = StudentFee::with(['feeStructure.feeType', 'payments'])
+                         ->where('student_id', $id)
+                         ->whereHas('feeStructure', function($query) use ($currentYear) {
+                             $query->where('academic_year_id', $currentYear->academic_year_id);
+                         })
+                         ->orderBy('due_date')
+                         ->get();
+        
+        // Calculate totals
+        $totalFees = $fees->sum('amount');
+        $feeIds = $fees->pluck('fee_id')->toArray();
+        $totalPaid = Payment::whereIn('fee_id', $feeIds)->sum('amount_paid');
+        $balance = $totalFees - $totalPaid;
+        
+        return view('fees.students.statement', compact('student', 'fees', 'totalFees', 'totalPaid', 'balance', 'currentYear'));
+    }
+    
+    public function payments($id)
+    {
+        // Only admin can view student payment history
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $student = Student::with(['user', 'currentClass'])->findOrFail($id);
+        
+        // Get all payments for this student
+        $payments = Payment::with(['studentFee.feeStructure.feeType', 'receiver'])
+                          ->whereHas('studentFee', function($query) use ($id) {
+                              $query->where('student_id', $id);
+                          })
+                          ->orderBy('payment_date', 'desc')
+                          ->paginate(15);
+        
+        return view('fees.students.payments', compact('student', 'payments'));
+    }
+    
+    public function recordPaymentForStudent($id)
+    {
+        // Only admin can record payments
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        $student = Student::with(['user', 'currentClass'])->findOrFail($id);
+        
+        // Get current academic year
+        $currentYear = AcademicYear::where('is_current', true)->first();
+        
+        if (!$currentYear) {
+            return redirect()->route('academic-years.index')
+                           ->with('error', 'No current academic year set. Please set current academic year first.');
+        }
+        
+        // Get unpaid/partially paid fees for this student
+        $fees = StudentFee::with(['feeStructure.feeType', 'payments'])
+                         ->where('student_id', $id)
+                         ->whereIn('status', ['unpaid', 'partially_paid'])
+                         ->whereHas('feeStructure', function($query) use ($currentYear) {
+                             $query->where('academic_year_id', $currentYear->academic_year_id);
+                         })
+                         ->get();
+        
+        if ($fees->isEmpty()) {
+            return redirect()->route('fees.students.show', $id)
+                           ->with('info', 'No outstanding fees found for this student.');
+        }
+        
+        return view('fees.students.record_payment', compact('student', 'fees'));
     }
 }

@@ -78,7 +78,7 @@
                                     <tr>
                                         <td>{{ $structure->fee_structure_id }}</td>
                                         <td>{{ $structure->class->class_name }} - {{ $structure->class->section }}</td>
-                                        <td>{{ $structure->feeType->type_name }}</td>
+                                        <td>{{ $structure->feeType->name }}</td>
                                         <td>{{ number_format($structure->amount, 2) }}</td>
                                         <td>
                                             <div class="btn-group">

@@ -28,4 +28,17 @@ class AcademicYear extends Model
     {
         return $this->hasMany(Classes::class, 'academic_year_id');
     }
+    
+    public function assessments()
+    {
+        return $this->hasMany(Assessment::class, 'academic_year_id');
+    }
+    
+    /**
+     * Get the current academic year.
+     */
+    public static function current()
+    {
+        return static::where('is_current', true)->first();
+    }
 }

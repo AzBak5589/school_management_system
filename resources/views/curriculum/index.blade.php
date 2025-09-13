@@ -1,10 +1,15 @@
+@php
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+@endphp
+
 @extends('layouts.app')
 
 @section('content')
 <div class="container-fluid">
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0 text-gray-800">Curriculum</h1>
-        @if(Auth::user()->role === 'admin' || Auth::user()->role === 'teacher')
+        @if(auth()->user()->role === 'admin' || auth()->user()->role === 'teacher')
             <a href="{{ route('curriculum.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Add New Curriculum Item
             </a>

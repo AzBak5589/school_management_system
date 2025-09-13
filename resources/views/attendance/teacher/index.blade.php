@@ -44,7 +44,7 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Name</th>
-                                        <th>Department</th>
+                                        <th>Qualification</th>
                                         <th>Status</th>
                                         <th>Remarks</th>
                                     </tr>
@@ -52,31 +52,31 @@
                                 <tbody>
                                     @forelse($teachers as $teacher)
                                         <tr>
-                                            <td>{{ $teacher->teacher_id }}</td>
-                                            <td>{{ $teacher->user->name }}</td>
-                                            <td>{{ $teacher->department }}</td>
+                                            <td>{{ $teacher->employee_id }}</td>
+                                            <td>{{ $teacher->full_name }}</td>
+                                            <td>{{ $teacher->qualification }}</td>
                                             <td>
                                                 <div class="form-group mb-0">
                                                     <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="present_{{ $teacher->teacher_id }}" name="attendance[{{ $teacher->teacher_id }}][status]" value="present" class="custom-control-input" {{ old("attendance.{$teacher->teacher_id}.status", $attendanceData[$teacher->teacher_id]['status'] ?? 'present') == 'present' ? 'checked' : '' }}>
-                                                        <label class="custom-control-label" for="present_{{ $teacher->teacher_id }}">Present</label>
+                                                        <input type="radio" id="present_{{ $teacher->employee_id }}" name="attendance[{{ $teacher->employee_id }}][status]" value="present" class="custom-control-input" {{ old("attendance.{$teacher->employee_id}.status", $attendanceData[$teacher->employee_id]['status'] ?? 'present') == 'present' ? 'checked' : '' }}>
+                                                        <label class="custom-control-label" for="present_{{ $teacher->employee_id }}">Present</label>
                                                     </div>
                                                     <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="absent_{{ $teacher->teacher_id }}" name="attendance[{{ $teacher->teacher_id }}][status]" value="absent" class="custom-control-input" {{ old("attendance.{$teacher->teacher_id}.status", $attendanceData[$teacher->teacher_id]['status'] ?? '') == 'absent' ? 'checked' : '' }}>
-                                                        <label class="custom-control-label" for="absent_{{ $teacher->teacher_id }}">Absent</label>
+                                                        <input type="radio" id="absent_{{ $teacher->employee_id }}" name="attendance[{{ $teacher->employee_id }}][status]" value="absent" class="custom-control-input" {{ old("attendance.{$teacher->employee_id}.status", $attendanceData[$teacher->employee_id]['status'] ?? '') == 'absent' ? 'checked' : '' }}>
+                                                        <label class="custom-control-label" for="absent_{{ $teacher->employee_id }}">Absent</label>
                                                     </div>
                                                     <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="late_{{ $teacher->teacher_id }}" name="attendance[{{ $teacher->teacher_id }}][status]" value="late" class="custom-control-input" {{ old("attendance.{$teacher->teacher_id}.status", $attendanceData[$teacher->teacher_id]['status'] ?? '') == 'late' ? 'checked' : '' }}>
-                                                        <label class="custom-control-label" for="late_{{ $teacher->teacher_id }}">Late</label>
+                                                        <input type="radio" id="late_{{ $teacher->employee_id }}" name="attendance[{{ $teacher->employee_id }}][status]" value="late" class="custom-control-input" {{ old("attendance.{$teacher->employee_id}.status", $attendanceData[$teacher->employee_id]['status'] ?? '') == 'late' ? 'checked' : '' }}>
+                                                        <label class="custom-control-label" for="late_{{ $teacher->employee_id }}">Late</label>
                                                     </div>
                                                     <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="leave_{{ $teacher->teacher_id }}" name="attendance[{{ $teacher->teacher_id }}][status]" value="leave" class="custom-control-input" {{ old("attendance.{$teacher->teacher_id}.status", $attendanceData[$teacher->teacher_id]['status'] ?? '') == 'leave' ? 'checked' : '' }}>
-                                                        <label class="custom-control-label" for="leave_{{ $teacher->teacher_id }}">Leave</label>
+                                                        <input type="radio" id="leave_{{ $teacher->employee_id }}" name="attendance[{{ $teacher->employee_id }}][status]" value="leave" class="custom-control-input" {{ old("attendance.{$teacher->employee_id}.status", $attendanceData[$teacher->employee_id]['status'] ?? '') == 'leave' ? 'checked' : '' }}>
+                                                        <label class="custom-control-label" for="leave_{{ $teacher->employee_id }}">Leave</label>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td>
-                                                <input type="text" name="attendance[{{ $teacher->teacher_id }}][remarks]" class="form-control form-control-sm" value="{{ old("attendance.{$teacher->teacher_id}.remarks", $attendanceData[$teacher->teacher_id]['remarks'] ?? '') }}" placeholder="Remarks (optional)">
+                                                <input type="text" name="attendance[{{ $teacher->employee_id }}][remarks]" class="form-control form-control-sm" value="{{ old("attendance.{$teacher->employee_id}.remarks", $attendanceData[$teacher->employee_id]['remarks'] ?? '') }}" placeholder="Remarks (optional)">
                                             </td>
                                         </tr>
                                     @empty

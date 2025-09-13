@@ -12,16 +12,16 @@
                     <h3 class="card-title">Student Fees - {{ $class->class_name }} {{ $class->section }}</h3>
                     <div class="card-tools">
                         <div class="btn-group">
-                            <a href="{{ route('student_fees.index', ['class_id' => $class->class_id, 'status' => 'all']) }}" class="btn btn-sm {{ $status == 'all' ? 'btn-primary' : 'btn-default' }}">
+                            <a href="{{ route('fees.students.index', ['class_id' => $class->class_id, 'status' => 'all']) }}" class="btn btn-sm {{ $status == 'all' ? 'btn-primary' : 'btn-default' }}">
                                 All
                             </a>
-                            <a href="{{ route('student_fees.index', ['class_id' => $class->class_id, 'status' => 'unpaid']) }}" class="btn btn-sm {{ $status == 'unpaid' ? 'btn-primary' : 'btn-default' }}">
+                            <a href="{{ route('fees.students.index', ['class_id' => $class->class_id, 'status' => 'unpaid']) }}" class="btn btn-sm {{ $status == 'unpaid' ? 'btn-primary' : 'btn-default' }}">
                                 Unpaid
                             </a>
-                            <a href="{{ route('student_fees.index', ['class_id' => $class->class_id, 'status' => 'partially_paid']) }}" class="btn btn-sm {{ $status == 'partially_paid' ? 'btn-primary' : 'btn-default' }}">
+                            <a href="{{ route('fees.students.index', ['class_id' => $class->class_id, 'status' => 'partially_paid']) }}" class="btn btn-sm {{ $status == 'partially_paid' ? 'btn-primary' : 'btn-default' }}">
                                 Partially Paid
                             </a>
-                            <a href="{{ route('student_fees.index', ['class_id' => $class->class_id, 'status' => 'paid']) }}" class="btn btn-sm {{ $status == 'paid' ? 'btn-primary' : 'btn-default' }}">
+                            <a href="{{ route('fees.students.index', ['class_id' => $class->class_id, 'status' => 'paid']) }}" class="btn btn-sm {{ $status == 'paid' ? 'btn-primary' : 'btn-default' }}">
                                 Paid
                             </a>
                         </div>
@@ -64,7 +64,7 @@
                                     <tr>
                                         <td>{{ $student->student_id }}</td>
                                         <td>
-                                            <a href="{{ route('students.show', $student->student_id) }}">
+                                            <a href="{{ route('fees.students.show', $student->student_id) }}">
                                                 {{ $student->first_name }} {{ $student->last_name }}
                                             </a>
                                         </td>
@@ -82,23 +82,25 @@
                                         </td>
                                         <td>
                                             <div class="btn-group">
-                                                <a href="#" class="btn btn-sm btn-info" data-toggle="dropdown">
-                                                    <i class="fas fa-cog"></i> Manage <i class="fas fa-caret-down"></i>
+                                                <a href="#" class="btn btn-sm btn-info dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="fas fa-cog"></i> Manage
                                                 </a>
-                                                <div class="dropdown-menu">
-                                                    <a href="{{ route('students.fees', $student->student_id) }}" class="dropdown-item">
-                                                        <i class="fas fa-list"></i> View All Fees
-                                                    </a>
-                                                    <a href="{{ route('students.add-fee', $student->student_id) }}" class="dropdown-item">
-                                                        <i class="fas fa-plus"></i> Add New Fee
-                                                    </a>
-                                                    <a href="{{ route('students.fee-statement', $student->student_id) }}" class="dropdown-item">
+                                                <ul class="dropdown-menu">
+                                                    <li><a href="{{ route('fees.students.show', $student->student_id) }}" class="dropdown-item">
+                                                        <i class="fas fa-list"></i> View Details
+                                                    </a></li>
+                                                    @if($balance > 0)
+                                                        <li><a href="{{ route('fees.students.record-payment', $student->student_id) }}" class="dropdown-item">
+                                                            <i class="fas fa-credit-card"></i> Record Payment
+                                                        </a></li>
+                                                    @endif
+                                                    <li><a href="{{ route('fees.students.statement', $student->student_id) }}" class="dropdown-item">
                                                         <i class="fas fa-file-alt"></i> Fee Statement
-                                                    </a>
-                                                    <a href="{{ route('students.payment-history', $student->student_id) }}" class="dropdown-item">
+                                                    </a></li>
+                                                    <li><a href="{{ route('fees.students.payments', $student->student_id) }}" class="dropdown-item">
                                                         <i class="fas fa-history"></i> Payment History
-                                                    </a>
-                                                </div>
+                                                    </a></li>
+                                                </ul>
                                             </div>
                                         </td>
                                     </tr>

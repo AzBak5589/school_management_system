@@ -7,12 +7,6 @@ use Illuminate\Support\Facades\Auth;
 
 class TeacherController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth');
-        $this->middleware('role:teacher');
-    }
-    
     // Teacher dashboard
     public function dashboard()
     {

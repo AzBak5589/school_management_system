@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AcademicYearController extends Controller
 {
@@ -113,15 +114,91 @@ class AcademicYearController extends Controller
         
         $academicYear = AcademicYear::findOrFail($id);
         
-        // Check if there are classes associated with this academic year
-        if ($academicYear->classes()->count() > 0) {
+        // Check if this is the current academic year
+        if ($academicYear->is_current) {
             return redirect()->route('academic-years.index')
-                ->with('error', 'Cannot delete academic year with associated classes');
+                ->with('error', 'Cannot delete the current academic year. Please set another year as current first.');
         }
         
-        $academicYear->delete();
+        // Check for related records that would prevent deletion
+        $relatedRecords = [];
         
-        return redirect()->route('academic-years.index')
-            ->with('success', 'Academic year deleted successfully');
+        // Check classes
+        if ($academicYear->classes()->count() > 0) {
+            $relatedRecords[] = $academicYear->classes()->count() . ' classes';
+        }
+        
+        // Check assessments
+        if ($academicYear->assessments()->count() > 0) {
+            $relatedRecords[] = $academicYear->assessments()->count() . ' assessments';
+        }
+        
+        // Check grades through assessments
+        $gradesCount = DB::table('grades')
+            ->join('assessments', 'grades.assessment_id', '=', 'assessments.assessment_id')
+            ->where('assessments.academic_year_id', $id)
+            ->count();
+        
+        if ($gradesCount > 0) {
+            $relatedRecords[] = $gradesCount . ' grades';
+        }
+        
+        // Check fee structures (direct foreign key to academic_years)
+        $feeStructuresCount = DB::table('fee_structure')
+            ->where('academic_year_id', $id)
+            ->count();
+        
+        if ($feeStructuresCount > 0) {
+            $relatedRecords[] = $feeStructuresCount . ' fee structures';
+        }
+        
+        // Check examinations (direct foreign key to academic_years)
+        $examinationsCount = DB::table('examinations')
+            ->where('academic_year_id', $id)
+            ->count();
+        
+        if ($examinationsCount > 0) {
+            $relatedRecords[] = $examinationsCount . ' examinations';
+        }
+        
+        // Check student fees through fee structures
+        $studentFeesCount = DB::table('student_fees')
+            ->join('fee_structure', 'student_fees.fee_structure_id', '=', 'fee_structure.fee_structure_id')
+            ->where('fee_structure.academic_year_id', $id)
+            ->count();
+        
+        if ($studentFeesCount > 0) {
+            $relatedRecords[] = $studentFeesCount . ' student fees';
+        }
+        
+        // Check student enrollments through classes
+        $studentEnrollmentsCount = DB::table('student_enrollments')
+            ->join('classes', 'student_enrollments.class_id', '=', 'classes.class_id')
+            ->where('classes.academic_year_id', $id)
+            ->count();
+        
+        if ($studentEnrollmentsCount > 0) {
+            $relatedRecords[] = $studentEnrollmentsCount . ' student enrollments';
+        }
+        
+        if (!empty($relatedRecords)) {
+            $recordsList = implode(', ', $relatedRecords);
+            dd($relatedRecords); // Debug output
+            return redirect()->route('academic-years.index')
+                ->with('error', "Cannot delete academic year. It has associated records: {$recordsList}. Please remove or transfer these records first.");
+        }
+        
+        // Temporarily disable foreign key checks for SQLite
+        DB::statement('PRAGMA foreign_keys = OFF');
+        
+        try {
+            $academicYear->delete();
+            
+            return redirect()->route('academic-years.index')
+                ->with('success', 'Academic year deleted successfully');
+        } finally {
+            // Re-enable foreign key checks
+            DB::statement('PRAGMA foreign_keys = ON');
+        }
     }
 }

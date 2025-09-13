@@ -1,10 +1,15 @@
+@php
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+@endphp
+
 @extends('layouts.app')
 
 @section('content')
 <div class="container-fluid">
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0 text-gray-800">Examinations</h1>
-        @if(Auth::user()->role === 'admin')
+        @if(auth()->user()->role === 'admin')
             <a href="{{ route('examinations.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Add New Examination
             </a>

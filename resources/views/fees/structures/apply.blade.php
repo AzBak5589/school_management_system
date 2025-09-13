@@ -32,7 +32,7 @@
 
                     <div class="alert alert-info">
                         <p>You are about to apply the following fee to all students in {{ $feeStructure->class->class_name }} - {{ $feeStructure->class->section }}.</p>
-                        <p><strong>Fee Type:</strong> {{ $feeStructure->feeType->type_name }}</p>
+                        <p><strong>Fee Type:</strong> {{ $feeStructure->feeType->name }}</p>
                         <p><strong>Amount:</strong> {{ number_format($feeStructure->amount, 2) }}</p>
                         <p><strong>Academic Year:</strong> {{ $feeStructure->academicYear->year_name }}</p>
                     </div>

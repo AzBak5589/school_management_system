@@ -20,18 +20,29 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
+        'two_factor_enabled',
+        'two_factor_setup_at',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
         'reset_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected $casts = [
         'last_login' => 'datetime',
         'reset_token_expiry' => 'datetime',
         'is_active' => 'boolean',
+        'two_factor_confirmed_at' => 'datetime',
+        'two_factor_setup_at' => 'datetime',
+        'two_factor_recovery_codes' => 'encrypted:json',
+        'two_factor_enabled' => 'boolean',
     ];
     
     public function administrator()

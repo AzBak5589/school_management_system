@@ -23,6 +23,10 @@ use App\Http\Controllers\StudentFeeController;
 use App\Http\Controllers\FeeReminderController;
 use App\Http\Controllers\BulkFeeController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\GradeController;
+use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\EnrollmentController;
 
 // Public routes
 Route::get('/', function () {
@@ -173,7 +177,7 @@ Route::middleware(['auth'])->group(function () {
     // Exam Results Routes
     Route::get('/examinations/{id}/results', [ExaminationController::class, 'results'])->name('examinations.results');
     Route::get('/examinations/{id}/results/class/{classId}', [ExaminationController::class, 'classResults'])->name('examinations.class_results');
-    Route::get('/examinations/{id}/results/class/{classId}/subject/{subjectId}', [ExaminationController::class, 'enterResults'])->name('examinations.enter_results');
+    Route::get('/examinations/{id}/results/class/{classId}/subject/{subjectId}', [ExaminationController::class, 'enterResults'])->name('examinations.results.enter');
     Route::post('/examinations/{id}/results/class/{classId}/subject/{subjectId}', [ExaminationController::class, 'storeResults'])->name('examinations.results.store');
     Route::get('/my-results', [ExaminationController::class, 'studentResults'])->name('examinations.student_results');
 });
@@ -182,20 +186,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(
     Route::get('/dashboard', [FeeDashboardController::class, 'index'])->name('dashboard');
     
     // Fee Types
-    Route::get('/types', [FeeTypeController::class, 'index'])->name('types.index');
-    Route::get('/types/create', [FeeTypeController::class, 'create'])->name('types.create');
-    Route::post('/types', [FeeTypeController::class, 'store'])->name('types.store');
-    Route::get('/types/{id}/edit', [FeeTypeController::class, 'edit'])->name('types.edit');
-    Route::put('/types/{id}', [FeeTypeController::class, 'update'])->name('types.update');
-    Route::delete('/types/{id}', [FeeTypeController::class, 'destroy'])->name('types.destroy');
+    Route::resource('types', FeeTypeController::class);
     
     // Fee Structures
-    Route::get('/structures', [FeeStructureController::class, 'index'])->name('structures.index');
-    Route::get('/structures/create', [FeeStructureController::class, 'create'])->name('structures.create');
-    Route::post('/structures', [FeeStructureController::class, 'store'])->name('structures.store');
-    Route::get('/structures/{id}/edit', [FeeStructureController::class, 'edit'])->name('structures.edit');
-    Route::put('/structures/{id}', [FeeStructureController::class, 'update'])->name('structures.update');
-    Route::delete('/structures/{id}', [FeeStructureController::class, 'destroy'])->name('structures.destroy');
+    Route::resource('structures', FeeStructureController::class);
     Route::get('/structures/get-classes/{academicYearId}', [FeeStructureController::class, 'getClasses'])->name('structures.get-classes');
     Route::get('/structures/{id}/apply-to-students', [FeeStructureController::class, 'applyToStudents'])->name('structures.apply-to-students');
     Route::post('/structures/{id}/process-apply', [FeeStructureController::class, 'processApplyToStudents'])->name('structures.process-apply');
@@ -208,33 +202,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(
     Route::delete('/students/{id}', [StudentFeeController::class, 'destroy'])->name('students.destroy');
     Route::get('/students/{id}/record-payment', [StudentFeeController::class, 'recordPayment'])->name('students.record-payment');
     Route::post('/students/{id}/store-payment', [StudentFeeController::class, 'storePayment'])->name('students.store-payment');
-});
-
-// Payment routes
-Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(function () {
-    // Payments Index
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     
-    // Payments Reports
-    Route::prefix('payments/reports')->name('payments.')->group(function () {
-        Route::get('/', [PaymentController::class, 'reports'])->name('reports');
-        Route::get('/export', [PaymentController::class, 'exportReport'])->name('export-report');
-        Route::get('/print', [PaymentController::class, 'printReport'])->name('print-report');
-        Route::get('/pdf', [PaymentController::class, 'pdfReport'])->name('pdf-report');
-    });
-
-    // Individual Payment Actions
-    Route::prefix('payments')->name('payments.')->group(function () {
-        Route::get('/{id}', [PaymentController::class, 'show'])->name('show');
-        Route::get('/{id}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
-        Route::get('/{id}/download-receipt', [PaymentController::class, 'downloadReceipt'])->name('download-receipt');
-        Route::get('/{id}/delete', [PaymentController::class, 'delete'])->name('delete');
-        Route::delete('/{id}', [PaymentController::class, 'destroy'])->name('destroy');
-    });
-});
-
-// Keep these admin-prefixed routes for the remaining menu items
-Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(function () {
     // Fee reminders
     Route::prefix('reminders')->name('reminders.')->group(function () {
         Route::get('/', [FeeReminderController::class, 'index'])->name('index');
@@ -253,24 +221,53 @@ Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(
     });
 });
 
-// Admin Payment Routes
+// Payment routes
 Route::middleware(['auth', 'role:admin'])->prefix('payments')->name('payments.')->group(function () {
-    Route::get('/', [App\Http\Controllers\PaymentController::class, 'index'])->name('index');
-    Route::get('/{id}', [App\Http\Controllers\PaymentController::class, 'show'])->name('show');
-    Route::get('/{id}/receipt', [App\Http\Controllers\PaymentController::class, 'receipt'])->name('receipt');
-    Route::get('/{id}/download-receipt', [App\Http\Controllers\PaymentController::class, 'downloadReceipt'])->name('download-receipt');
-    Route::get('/{id}/delete', [App\Http\Controllers\PaymentController::class, 'delete'])->name('delete');
-    Route::delete('/{id}', [App\Http\Controllers\PaymentController::class, 'destroy'])->name('destroy');
-    Route::get('/reports', [App\Http\Controllers\PaymentController::class, 'reports'])->name('reports');
-    Route::get('/reports/export', [App\Http\Controllers\PaymentController::class, 'exportReport'])->name('export-report');
-    Route::get('/reports/print', [App\Http\Controllers\PaymentController::class, 'printReport'])->name('print-report');
-    Route::get('/reports/pdf', [App\Http\Controllers\PaymentController::class, 'pdfReport'])->name('pdf-report');
+    Route::get('/', [PaymentController::class, 'index'])->name('index');
+    Route::get('/create', [PaymentController::class, 'create'])->name('create');
+    Route::post('/store', [PaymentController::class, 'store'])->name('store');
+    
+    // Payment Reports (must be before {id} routes)
+    Route::get('/reports', [PaymentController::class, 'reports'])->name('reports');
+    Route::get('/reports/export', [PaymentController::class, 'exportReport'])->name('reports.export');
+    Route::get('/reports/print', [PaymentController::class, 'printReport'])->name('reports.print');
+    Route::get('/reports/pdf', [PaymentController::class, 'pdfReport'])->name('reports.pdf');
+    
+    Route::get('/{id}', [PaymentController::class, 'show'])->name('show');
+    Route::get('/{id}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
+    Route::get('/{id}/download-receipt', [PaymentController::class, 'downloadReceipt'])->name('download-receipt');
+    Route::delete('/{id}', [PaymentController::class, 'destroy'])->name('destroy');
 });
 
 // Student Fee Routes
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
-    Route::get('/fees', 'StudentFeeController@studentFees')->name('fees.index');
-    Route::get('/payments/history', 'PaymentController@studentPayments')->name('payments.history');
+    Route::get('/fees', [StudentFeeController::class, 'studentFees'])->name('fees.index');
+    Route::get('/payments/history', [PaymentController::class, 'studentPayments'])->name('payments.history');
+});
+
+// Gradebook Routes
+Route::middleware(['auth'])->prefix('gradebook')->name('gradebook.')->group(function () {
+    // Assessment routes
+    Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+    Route::get('/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
+    Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+    Route::get('/assessments/{id}', [AssessmentController::class, 'show'])->name('assessments.show');
+    Route::get('/assessments/{id}/edit', [AssessmentController::class, 'edit'])->name('assessments.edit');
+    Route::put('/assessments/{id}', [AssessmentController::class, 'update'])->name('assessments.update');
+    Route::delete('/assessments/{id}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
+    Route::post('/assessments/{id}/publish', [AssessmentController::class, 'publish'])->name('assessments.publish');
+    Route::post('/assessments/{id}/complete', [AssessmentController::class, 'complete'])->name('assessments.complete');
+    
+    // Grade routes
+    Route::get('/assessments/{assessmentId}/grades', [GradeController::class, 'index'])->name('grades.index');
+    Route::get('/assessments/{assessmentId}/grades/create', [GradeController::class, 'create'])->name('grades.create');
+    Route::post('/assessments/{assessmentId}/grades', [GradeController::class, 'store'])->name('grades.store');
+    Route::get('/grades/{id}/edit', [GradeController::class, 'edit'])->name('grades.edit');
+    Route::put('/grades/{id}', [GradeController::class, 'update'])->name('grades.update');
+    Route::delete('/grades/{id}', [GradeController::class, 'destroy'])->name('grades.destroy');
+    Route::put('/assessments/{assessmentId}/grades/bulk', [GradeController::class, 'bulkUpdate'])->name('grades.bulk-update');
+    Route::get('/assessments/{assessmentId}/grades/export', [GradeController::class, 'export'])->name('grades.export');
+    Route::get('/assessments/{assessmentId}/grades/statistics', [GradeController::class, 'statistics'])->name('grades.statistics');
 });
 
 // Student-specific fee management routes for admin
@@ -281,4 +278,43 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/students')->name('admin
     Route::get('/{id}/fee-statement', 'StudentController@feeStatement')->name('fee-statement');
     Route::get('/{id}/payment-history', 'StudentController@paymentHistory')->name('payment-history');
 });
+
+// Alternative route pattern for fees/students/{id}
+Route::middleware(['auth', 'role:admin'])->prefix('fees/students')->name('fees.students.')->group(function () {
+    Route::get('/{id}', [StudentFeeController::class, 'show'])->name('show');
+    Route::get('/{id}/fees', [StudentFeeController::class, 'studentFees'])->name('fees');
+    Route::get('/{id}/add-fee', [StudentFeeController::class, 'addFee'])->name('add-fee');
+    Route::post('/{id}/store-fee', [StudentFeeController::class, 'storeFee'])->name('store-fee');
+    Route::get('/{id}/statement', [StudentFeeController::class, 'statement'])->name('statement');
+    Route::get('/{id}/payments', [StudentFeeController::class, 'payments'])->name('payments');
+    Route::get('/{id}/record-payment', [StudentFeeController::class, 'recordPaymentForStudent'])->name('record-payment');
+    Route::post('/{id}/store-payment', [StudentFeeController::class, 'storePayment'])->name('store-payment');
+});
+
 Route::get('fees/bulk/download-template', [BulkFeeController::class, 'downloadTemplate'])->name('fees.bulk.download-template');
+
+// Two-Factor Authentication Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
+    Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor/verify-challenge', [TwoFactorController::class, 'verifyChallenge'])->name('two-factor.verify-challenge');
+    Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'generateRecoveryCodes'])->name('two-factor.recovery-codes');
+    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+});
+
+// Admin 2FA Management Routes
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/two-factor/manage', [TwoFactorController::class, 'adminManage'])->name('two-factor.manage');
+    Route::post('/two-factor/reset/{userId}', [TwoFactorController::class, 'adminReset'])->name('two-factor.reset');
+});
+
+// Student Enrollment Routes
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('/enrollments/create', [EnrollmentController::class, 'create'])->name('enrollments.create');
+    Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+    Route::get('/enrollments/class/{classId}', [EnrollmentController::class, 'classStudents'])->name('enrollments.class-students');
+    Route::put('/enrollments/{enrollmentId}/status', [EnrollmentController::class, 'updateStatus'])->name('enrollments.update-status');
+    Route::post('/enrollments/bulk', [EnrollmentController::class, 'bulkEnroll'])->name('enrollments.bulk');
+});
