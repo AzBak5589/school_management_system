@@ -82,7 +82,7 @@
                                                 <i class="fas fa-eye"></i> Details
                                             </a>
                                             @if($fee->payments->count() > 0)
-                                                <a href="{{ route('student.payment-history', $fee->fee_id) }}" class="btn btn-sm btn-secondary">
+                                                <a href="{{ route('student.payments.history', $fee->fee_id) }}" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-history"></i> Payments
                                                 </a>
                                             @endif
