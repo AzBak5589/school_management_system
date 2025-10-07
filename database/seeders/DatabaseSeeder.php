@@ -7,6 +7,7 @@ use Database\Seeders\AcademicYearSeeder;
 use Database\Seeders\ClassSeeder;
 use Database\Seeders\ExaminationSeeder;
 use Database\Seeders\FeeTypeSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SubjectSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Database\Seeder;
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
             SubjectSeeder::class,
             FeeTypeSeeder::class,
             ClassSeeder::class,
+            RolesAndPermissionsSeeder::class,
             UserSeeder::class,
             ExaminationSeeder::class,
         ]);

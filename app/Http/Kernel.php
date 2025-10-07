@@ -36,6 +36,10 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // Assign a request ID for auditing
+            \App\Http\Middleware\AssignRequestId::class,
+            // Set locale from session
+            \App\Http\Middleware\SetLocale::class,
         ],
 
         'api' => [
@@ -66,5 +70,11 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'two-factor' => \App\Http\Middleware\RequireTwoFactor::class,
+        // Alternative alias without hyphen
+        'twofactor' => \App\Http\Middleware\RequireTwoFactor::class,
+        'locale' => \App\Http\Middleware\SetLocale::class,
+        // Spatie middleware for permissions/roles
+        'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
+        'spatie.role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
     ];
 }

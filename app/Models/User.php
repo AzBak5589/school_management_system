@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     protected $table = 'users';
     protected $primaryKey = 'user_id';
@@ -62,17 +63,17 @@ class User extends Authenticatable
     
     public function isAdmin()
     {
-        return $this->role === 'admin';
+        return $this->role === 'admin' || $this->hasAnyRole(['Admin','Owner']);
     }
     
     public function isTeacher()
     {
-        return $this->role === 'teacher';
+        return $this->role === 'teacher' || $this->hasRole('Teacher');
     }
     
     public function isStudent()
     {
-        return $this->role === 'student';
+        return $this->role === 'student' || $this->hasRole('Student');
     }
     
     public function profile()

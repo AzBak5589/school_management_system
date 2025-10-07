@@ -27,11 +27,18 @@ use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Middleware\RequireTwoFactor;
+use Spatie\Permission\Middlewares\PermissionMiddleware;
 
 // Public routes
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+// Locale switcher
+Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Authentication routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -53,8 +60,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/update-password', [AuthController::class, 'updatePassword'])->name('password.change.update');
 });
 
-// Admin routes
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+// Admin routes (general) - require auth + 2FA for privileged users
+Route::prefix('admin')->middleware(['auth', RequireTwoFactor::class])->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/users', [App\Http\Controllers\AdminController::class, 'users'])->name('admin.users');
     Route::get('/users/create', [App\Http\Controllers\AdminController::class, 'createUser'])->name('admin.users.create');
@@ -62,6 +69,8 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::get('/users/{id}/edit', [App\Http\Controllers\AdminController::class, 'editUser'])->name('admin.users.edit');
     Route::post('/users/{id}', [App\Http\Controllers\AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::delete('/users/{id}', [App\Http\Controllers\AdminController::class, 'deleteUser'])->name('admin.users.delete');
+    // Audit logs
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware(PermissionMiddleware::class.':audit.view_logs')->name('admin.audit-logs.index');
 });
 
 // Teacher routes
@@ -75,6 +84,7 @@ Route::prefix('student')->middleware(['auth', 'role:student'])->group(function (
     Route::get('/dashboard', [StudentController::class, 'dashboard'])->name('student.dashboard');
     // More student routes will be added later
 });
+
 // Profile management routes
 Route::prefix('profile')->middleware(['auth'])->group(function () {
     Route::get('/', [ProfileController::class, 'show'])->name('profile.show');
@@ -83,8 +93,9 @@ Route::prefix('profile')->middleware(['auth'])->group(function () {
     Route::get('/change-password', [ProfileController::class, 'showChangePasswordForm'])->name('profile.password');
     Route::put('/update-password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });
-// Academic Year Management
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+
+// Academic Year Management (academics.manage)
+Route::prefix('admin')->middleware(['auth', PermissionMiddleware::class.':academics.manage'])->group(function () {
     Route::get('/academic-years', [AcademicYearController::class, 'index'])->name('academic-years.index');
     Route::get('/academic-years/create', [AcademicYearController::class, 'create'])->name('academic-years.create');
     Route::post('/academic-years', [AcademicYearController::class, 'store'])->name('academic-years.store');
@@ -92,8 +103,9 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::put('/academic-years/{id}', [AcademicYearController::class, 'update'])->name('academic-years.update');
     Route::delete('/academic-years/{id}', [AcademicYearController::class, 'destroy'])->name('academic-years.destroy');
 });
-// Class Management Routes
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+
+// Class Management Routes (academics.manage)
+Route::prefix('admin')->middleware(['auth', PermissionMiddleware::class.':academics.manage'])->group(function () {
     Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
     Route::get('/classes/create', [ClassController::class, 'create'])->name('classes.create');
     Route::post('/classes', [ClassController::class, 'store'])->name('classes.store');
@@ -102,8 +114,9 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::delete('/classes/{id}', [ClassController::class, 'destroy'])->name('classes.destroy');
     Route::get('/classes/{id}/students', [ClassController::class, 'students'])->name('classes.students');
 });
-// Subject Management Routes
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+
+// Subject Management Routes (academics.manage)
+Route::prefix('admin')->middleware(['auth', PermissionMiddleware::class.':academics.manage'])->group(function () {
     Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
     Route::get('/subjects/create', [SubjectController::class, 'create'])->name('subjects.create');
     Route::post('/subjects', [SubjectController::class, 'store'])->name('subjects.store');
@@ -111,8 +124,9 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::put('/subjects/{id}', [SubjectController::class, 'update'])->name('subjects.update');
     Route::delete('/subjects/{id}', [SubjectController::class, 'destroy'])->name('subjects.destroy');
 });
-// Class Subject Assignment Routes
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+
+// Class Subject Assignment Routes (academics.manage)
+Route::prefix('admin')->middleware(['auth', PermissionMiddleware::class.':academics.manage'])->group(function () {
     Route::get('/classes/{classId}/subjects', [ClassSubjectController::class, 'index'])->name('classes.subjects.index');
     Route::get('/classes/{classId}/subjects/create', [ClassSubjectController::class, 'create'])->name('classes.subjects.create');
     Route::post('/classes/{classId}/subjects', [ClassSubjectController::class, 'store'])->name('classes.subjects.store');
@@ -120,8 +134,9 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::put('/classes/{classId}/subjects/{id}', [ClassSubjectController::class, 'update'])->name('classes.subjects.update');
     Route::delete('/classes/{classId}/subjects/{id}', [ClassSubjectController::class, 'destroy'])->name('classes.subjects.destroy');
 });
-// Curriculum Routes
-Route::middleware(['auth'])->group(function () {
+
+// Curriculum Routes (academics.manage)
+Route::middleware(['auth', PermissionMiddleware::class.':academics.manage'])->group(function () {
     Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculum.index');
     Route::get('/curriculum/create', [CurriculumController::class, 'create'])->name('curriculum.create');
     Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculum.store');
@@ -131,8 +146,8 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/curriculum/{id}', [CurriculumController::class, 'destroy'])->name('curriculum.destroy');
 });
 
-// Timetable Routes
-Route::middleware(['auth'])->group(function () {
+// Timetable Routes (timetable.manage)
+Route::middleware(['auth', PermissionMiddleware::class.':timetable.manage'])->group(function () {
     Route::get('/timetable', [TimetableController::class, 'index'])->name('timetable.index');
     Route::get('/timetable/class/{classId}/create', [TimetableController::class, 'create'])->name('timetable.create');
     Route::post('/timetable/class/{classId}', [TimetableController::class, 'store'])->name('timetable.store');
@@ -140,6 +155,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/timetable/class/{classId}/{id}', [TimetableController::class, 'update'])->name('timetable.update');
     Route::delete('/timetable/class/{classId}/{id}', [TimetableController::class, 'destroy'])->name('timetable.destroy');
 });
+
 // Student Attendance Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/attendance/student', [StudentAttendanceController::class, 'index'])->name('student.attendance.index');
@@ -157,8 +173,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/attendance/teacher/print', [TeacherAttendanceController::class, 'print'])->name('teacher.attendance.print');
 });
 
-// Examination Routes
-Route::middleware(['auth'])->group(function () {
+// Examination Routes (exams.manage)
+Route::middleware(['auth', PermissionMiddleware::class.':exams.manage'])->group(function () {
     Route::get('/examinations', [ExaminationController::class, 'index'])->name('examinations.index');
     Route::get('/examinations/create', [ExaminationController::class, 'create'])->name('examinations.create');
     Route::post('/examinations', [ExaminationController::class, 'store'])->name('examinations.store');
@@ -181,7 +197,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/examinations/{id}/results/class/{classId}/subject/{subjectId}', [ExaminationController::class, 'storeResults'])->name('examinations.results.store');
     Route::get('/my-results', [ExaminationController::class, 'studentResults'])->name('examinations.student_results');
 });
-Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(function () {
+
+// Fees module - restrict by permission and enforce 2FA
+Route::middleware(['auth', RequireTwoFactor::class, PermissionMiddleware::class.':fee.manage'])->prefix('fees')->name('fees.')->group(function () {
     // Fee Dashboard
     Route::get('/dashboard', [FeeDashboardController::class, 'index'])->name('dashboard');
     
@@ -221,8 +239,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('fees')->name('fees.')->group(
     });
 });
 
-// Payment routes
-Route::middleware(['auth', 'role:admin'])->prefix('payments')->name('payments.')->group(function () {
+// Payments module - restrict by permission and enforce 2FA
+Route::middleware(['auth', RequireTwoFactor::class, PermissionMiddleware::class.':payment.manage'])->prefix('payments')->name('payments.')->group(function () {
     Route::get('/', [PaymentController::class, 'index'])->name('index');
     Route::get('/create', [PaymentController::class, 'create'])->name('create');
     Route::post('/store', [PaymentController::class, 'store'])->name('store');
@@ -270,8 +288,8 @@ Route::middleware(['auth'])->prefix('gradebook')->name('gradebook.')->group(func
     Route::get('/assessments/{assessmentId}/grades/statistics', [GradeController::class, 'statistics'])->name('grades.statistics');
 });
 
-// Student-specific fee management routes for admin
-Route::middleware(['auth', 'role:admin'])->prefix('admin/students')->name('admin.students.')->group(function () {
+// Student-specific fee management for admin - protect with fee.manage
+Route::middleware(['auth', RequireTwoFactor::class, PermissionMiddleware::class.':fee.manage'])->prefix('admin/students')->name('admin.students.')->group(function () {
     Route::get('/{id}/fees', 'StudentController@fees')->name('fees');
     Route::get('/{id}/add-fee', 'StudentController@addFee')->name('add-fee');
     Route::post('/{id}/store-fee', 'StudentController@storeFee')->name('store-fee');
@@ -279,8 +297,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/students')->name('admin
     Route::get('/{id}/payment-history', 'StudentController@paymentHistory')->name('payment-history');
 });
 
-// Alternative route pattern for fees/students/{id}
-Route::middleware(['auth', 'role:admin'])->prefix('fees/students')->name('fees.students.')->group(function () {
+Route::middleware(['auth', RequireTwoFactor::class, PermissionMiddleware::class.':fee.manage'])->prefix('fees/students')->name('fees.students.')->group(function () {
     Route::get('/{id}', [StudentFeeController::class, 'show'])->name('show');
     Route::get('/{id}/fees', [StudentFeeController::class, 'studentFees'])->name('fees');
     Route::get('/{id}/add-fee', [StudentFeeController::class, 'addFee'])->name('add-fee');

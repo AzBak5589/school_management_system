@@ -33,6 +33,7 @@ class UserSeeder extends Seeder
                 'first_name' => 'System',
                 'last_name' => 'Administrator',
                 'phone' => '1234567890',
+                'role_name' => 'Owner',
             ],
             [
                 'username' => 'principal',
@@ -41,11 +42,13 @@ class UserSeeder extends Seeder
                 'first_name' => 'John',
                 'last_name' => 'Principal',
                 'phone' => '1234567891',
+                'role_name' => 'Admin',
             ]
         ];
         
         foreach ($admins as $adminData) {
-            if (!User::where('username', $adminData['username'])->exists()) {
+            $user = User::where('username', $adminData['username'])->first();
+            if (!$user) {
                 $user = User::create([
                     'username' => $adminData['username'],
                     'email' => $adminData['email'],
@@ -60,8 +63,11 @@ class UserSeeder extends Seeder
                     'last_name' => $adminData['last_name'],
                     'phone' => $adminData['phone'],
                 ]);
-                
                 $this->command->info("Admin user '{$adminData['username']}' created successfully");
+            }
+            // Ensure Spatie role for permissions
+            if (!empty($adminData['role_name']) && !$user->hasRole($adminData['role_name'])) {
+                $user->assignRole($adminData['role_name']);
             }
         }
     }
@@ -128,7 +134,8 @@ class UserSeeder extends Seeder
         ];
         
         foreach ($teachers as $teacherData) {
-            if (!User::where('username', $teacherData['username'])->exists()) {
+            $user = User::where('username', $teacherData['username'])->first();
+            if (!$user) {
                 $user = User::create([
                     'username' => $teacherData['username'],
                     'email' => $teacherData['email'],
@@ -149,8 +156,11 @@ class UserSeeder extends Seeder
                     'phone' => $teacherData['phone'],
                     'address' => $teacherData['address'],
                 ]);
-                
                 $this->command->info("Teacher '{$teacherData['username']}' created successfully");
+            }
+            // Ensure Spatie role
+            if (!$user->hasRole('Teacher')) {
+                $user->assignRole('Teacher');
             }
         }
     }
@@ -241,7 +251,8 @@ class UserSeeder extends Seeder
         ];
         
         foreach ($students as $studentData) {
-            if (!User::where('username', $studentData['username'])->exists()) {
+            $user = User::where('username', $studentData['username'])->first();
+            if (!$user) {
                 $user = User::create([
                     'username' => $studentData['username'],
                     'email' => $studentData['email'],
@@ -264,8 +275,11 @@ class UserSeeder extends Seeder
                     'emergency_contact_name' => $studentData['emergency_contact_name'],
                     'emergency_contact_phone' => $studentData['emergency_contact_phone'],
                 ]);
-                
                 $this->command->info("Student '{$studentData['username']}' created successfully");
+            }
+            // Ensure Spatie role
+            if (!$user->hasRole('Student')) {
+                $user->assignRole('Student');
             }
         }
     }
